@@ -1,5 +1,5 @@
-import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { Link, useRouterState } from "@tanstack/react-router";
+import { type ReactNode } from "react";
 import {
   Sidebar,
   SidebarContent,
@@ -22,14 +22,10 @@ import {
   Calendar,
   Users,
   Settings,
-  LogOut,
   Globe,
 } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
-import { useAuth } from "@/lib/auth-context";
 import { useWorkspace } from "@/lib/workspace-context";
-import { Loader2 } from "lucide-react";
 import { GlobalSearch } from "@/components/global-search";
 import { NotificationBell } from "@/components/notification-bell";
 
@@ -91,65 +87,23 @@ function SidebarNav() {
 }
 
 function UserMenuItem({ collapsed }: { collapsed: boolean }) {
-  const { user, signOut } = useAuth();
-  const navigate = useNavigate();
-  const initial = (user?.user_metadata?.display_name || user?.email || "?")
-    .charAt(0)
-    .toUpperCase();
-
-  const handleSignOut = async () => {
-    await signOut();
-    navigate({ to: "/auth" });
-  };
-
+  const initial = "P";
   return (
     <div className="flex items-center gap-2 px-2 py-1.5">
       <Avatar className="h-7 w-7">
         <AvatarFallback className="text-xs">{initial}</AvatarFallback>
       </Avatar>
       {!collapsed && (
-        <>
-          <div className="flex-1 min-w-0">
-            <p className="text-xs font-medium truncate">{user?.email}</p>
-          </div>
-          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={handleSignOut} title="Sign out">
-            <LogOut className="h-3.5 w-3.5" />
-          </Button>
-        </>
+        <div className="flex-1 min-w-0">
+          <p className="text-xs font-medium truncate">Public workspace</p>
+        </div>
       )}
     </div>
   );
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const { session, loading } = useAuth();
-  const { workspace, loading: wsLoading } = useWorkspace();
-  const navigate = useNavigate();
-
-  useEffect(() => {
-    if (loading) return;
-    if (!session) {
-      navigate({ to: "/auth" });
-      return;
-    }
-    if (!wsLoading && !workspace) {
-      const pending = sessionStorage.getItem("pending_invite");
-      if (pending) {
-        sessionStorage.removeItem("pending_invite");
-        navigate({ to: "/invite/$token", params: { token: pending } });
-      } else {
-        navigate({ to: "/onboarding" });
-      }
-    }
-  }, [loading, session, navigate, wsLoading, workspace]);
-
-  if (loading || wsLoading || !workspace) {
-    return (
-      <div className="min-h-screen grid place-items-center">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-      </div>
-    );
-  }
+  const { workspace } = useWorkspace();
 
   return (
     <SidebarProvider>
