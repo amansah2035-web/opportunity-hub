@@ -7,42 +7,53 @@ const InputSchema = z.object({
   formats: z.array(z.enum(["markdown", "html", "links", "summary"])).min(1).max(4).optional(),
 });
 
+type FirecrawlResult = {
+  url: string;
+  markdown?: string;
+  html?: string;
+  summary?: string;
+  links?: string[];
+  metadata?: Record<string, any>;
+};
+
+async function callFirecrawl(url: string, formats?: string[]): Promise<FirecrawlResult> {
+  const apiKey = process.env.FIRECRAWL_API_KEY;
+  if (!apiKey) throw new Error("Scraper is not configured");
+
+  const res = await fetch("https://api.firecrawl.dev/v2/scrape", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      url,
+      formats: formats ?? ["markdown", "summary"],
+      onlyMainContent: true,
+    }),
+  });
+
+  const json: any = await res.json().catch(() => null);
+  if (!res.ok) {
+    const msg = json?.error || json?.message || `Scrape failed (${res.status})`;
+    throw new Error(msg);
+  }
+  const root = json?.data ?? json ?? {};
+  return {
+    url,
+    markdown: root.markdown,
+    html: root.html,
+    summary: root.summary,
+    links: root.links,
+    metadata: root.metadata,
+  };
+}
+
 export const scrapeUrl = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => InputSchema.parse(d))
   .handler(async ({ data }) => {
-    const apiKey = process.env.FIRECRAWL_API_KEY;
-    if (!apiKey) throw new Error("Scraper is not configured");
-
-    const res = await fetch("https://api.firecrawl.dev/v2/scrape", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        url: data.url,
-        formats: data.formats ?? ["markdown", "summary"],
-        onlyMainContent: true,
-      }),
-    });
-
-    const json: any = await res.json().catch(() => null);
-    if (!res.ok) {
-      const msg = json?.error || json?.message || `Scrape failed (${res.status})`;
-      throw new Error(msg);
-    }
-
-    // SDK v2 returns fields on the result; REST may wrap in `data`.
-    const root = json?.data ?? json ?? {};
-    return {
-      url: data.url,
-      markdown: root.markdown as string | undefined,
-      html: root.html as string | undefined,
-      summary: root.summary as string | undefined,
-      links: (root.links as string[] | undefined) ?? undefined,
-      metadata: (root.metadata as Record<string, any> | undefined) ?? undefined,
-    };
+    return callFirecrawl(data.url, data.formats);
   });
 
 const SaveSchema = z.object({
@@ -121,4 +132,45 @@ export const deleteScrape = createServerFn({ method: "POST" })
     const { error } = await supabase.from("scraped_pages").delete().eq("id", data.id);
     if (error) throw new Error(error.message);
     return { ok: true };
+  });
+
+export const rescrapeSaved = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { supabase } = context;
+    const { data: existing, error: readErr } = await supabase
+      .from("scraped_pages")
+      .select("id, url, workspace_id")
+      .eq("id", data.id)
+      .maybeSingle();
+    if (readErr) throw new Error(readErr.message);
+    if (!existing) throw new Error("Saved page not found");
+
+    const result = await callFirecrawl(existing.url);
+
+    const formats: string[] = [];
+    if (result.markdown) formats.push("markdown");
+    if (result.summary) formats.push("summary");
+    if (result.links?.length) formats.push("links");
+    if (result.html) formats.push("html");
+
+    const byteSize = (result.markdown?.length ?? 0) + (result.summary?.length ?? 0);
+
+    const { data: updated, error: updErr } = await supabase
+      .from("scraped_pages")
+      .update({
+        title: (result.metadata?.title as string) ?? null,
+        summary: result.summary ?? null,
+        markdown: result.markdown ?? null,
+        links: result.links ?? [],
+        formats,
+        status_code: (result.metadata?.statusCode as number) ?? null,
+        byte_size: byteSize,
+      })
+      .eq("id", data.id)
+      .select()
+      .single();
+    if (updErr) throw new Error(updErr.message);
+    return { page: updated };
   });

@@ -15,11 +15,11 @@ import {
 } from "@/components/ui/alert-dialog";
 import {
   Globe, Loader2, Save, Trash2, CheckCircle2, AlertCircle, FileText, Link2,
-  Activity, Database,
+  Activity, Database, RefreshCw,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
-  scrapeUrl, saveScrape, listScrapes, getScrape, deleteScrape,
+  scrapeUrl, saveScrape, listScrapes, getScrape, deleteScrape, rescrapeSaved,
 } from "@/server/scrape.functions";
 import { useWorkspace } from "@/lib/workspace-context";
 import { formatDistanceToNow } from "date-fns";
@@ -51,6 +51,7 @@ function ScraperPage() {
   const list = useServerFn(listScrapes);
   const getOne = useServerFn(getScrape);
   const del = useServerFn(deleteScrape);
+  const rescrape = useServerFn(rescrapeSaved);
 
   const [url, setUrl] = useState("");
   const [busy, setBusy] = useState(false);
@@ -61,6 +62,7 @@ function ScraperPage() {
   const [saved, setSaved] = useState<SavedRow[]>([]);
   const [openSavedId, setOpenSavedId] = useState<string | null>(null);
   const [openSaved, setOpenSaved] = useState<any | null>(null);
+  const [rescrapingId, setRescrapingId] = useState<string | null>(null);
 
   const refresh = async () => {
     if (!workspace) return;
@@ -142,6 +144,20 @@ function ScraperPage() {
       if (openSavedId === id) { setOpenSavedId(null); setOpenSaved(null); }
       await refresh();
     } catch (e: any) { toast.error(e?.message ?? "Delete failed"); }
+  };
+
+  const rescrapeSavedPage = async (id: string) => {
+    setRescrapingId(id);
+    try {
+      const r = await rescrape({ data: { id } });
+      toast.success("Re-scraped and updated");
+      if (openSavedId === id) setOpenSaved(r.page);
+      await refresh();
+    } catch (e: any) {
+      toast.error(e?.message ?? "Re-scrape failed");
+    } finally {
+      setRescrapingId(null);
+    }
   };
 
   return (
@@ -264,6 +280,17 @@ function ScraperPage() {
                         </span>
                       </div>
                     </button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      title="Re-scrape and overwrite"
+                      disabled={rescrapingId === p.id}
+                      onClick={() => rescrapeSavedPage(p.id)}
+                    >
+                      {rescrapingId === p.id
+                        ? <Loader2 className="h-4 w-4 animate-spin" />
+                        : <RefreshCw className="h-4 w-4" />}
+                    </Button>
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
                         <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive">
@@ -303,6 +330,19 @@ function ScraperPage() {
                 )}
               </div>
               <Button variant="ghost" size="sm" onClick={() => { setOpenSavedId(null); setOpenSaved(null); }}>Close</Button>
+              {openSaved && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={rescrapingId === openSavedId}
+                  onClick={() => openSavedId && rescrapeSavedPage(openSavedId)}
+                >
+                  {rescrapingId === openSavedId
+                    ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />
+                    : <RefreshCw className="h-4 w-4 mr-1.5" />}
+                  Re-scrape
+                </Button>
+              )}
             </CardHeader>
             <CardContent>
               {!openSaved ? (
