@@ -91,3 +91,27 @@ export const deleteIdea = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true };
   });
+
+export const bulkCreateIdeas = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) =>
+    z.object({
+      workspaceId: z.string().uuid(),
+      ideas: z.array(z.object({
+        title: z.string().min(1).max(200),
+        description: z.string().max(2000).optional(),
+      })).min(1).max(100),
+    }).parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    const rows = data.ideas.map((i) => ({
+      workspace_id: data.workspaceId,
+      title: i.title,
+      description: i.description ?? null,
+      created_by: userId,
+    }));
+    const { data: created, error } = await supabase.from("ideas").insert(rows).select();
+    if (error) throw new Error(error.message);
+    return { ideas: created ?? [], count: created?.length ?? 0 };
+  });
