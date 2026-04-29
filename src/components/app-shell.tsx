@@ -23,6 +23,7 @@ import {
   Users,
   Settings,
   LogOut,
+  Globe,
 } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -37,6 +38,7 @@ const navItems = [
   { title: "Opportunities", url: "/opportunities", icon: Briefcase },
   { title: "Ideas", url: "/ideas", icon: Lightbulb },
   { title: "Meetings", url: "/meetings", icon: Calendar },
+  { title: "Scraper", url: "/scraper", icon: Globe },
   { title: "Team", url: "/team", icon: Users },
   { title: "Settings", url: "/settings", icon: Settings },
 ] as const;
