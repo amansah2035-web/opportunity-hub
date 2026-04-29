@@ -23,7 +23,6 @@ import {
   Users,
   Settings,
   LogOut,
-  Bell,
 } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -31,6 +30,7 @@ import { useAuth } from "@/lib/auth-context";
 import { useWorkspace } from "@/lib/workspace-context";
 import { Loader2 } from "lucide-react";
 import { GlobalSearch } from "@/components/global-search";
+import { NotificationBell } from "@/components/notification-bell";
 
 const navItems = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard },
@@ -159,9 +159,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <GlobalSearch />
             <div className="ml-auto flex items-center gap-2">
               <span className="text-xs text-muted-foreground hidden md:inline">{workspace.name}</span>
-              <Button variant="ghost" size="icon" className="h-9 w-9">
-                <Bell className="h-4 w-4" />
-              </Button>
+              <NotificationBell />
             </div>
           </header>
           <main className="flex-1 overflow-auto">{children}</main>
