@@ -1,7 +1,18 @@
 import { createContext, useContext, useEffect, useState, type ReactNode, useCallback } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { getMyWorkspaces, getWorkspaceMembers } from "@/server/workspaces.functions";
-import { useAuth } from "./auth-context";
+import { getWorkspaceMembers } from "@/server/workspaces.functions";
+
+const PUBLIC_WORKSPACE_ID = "00000000-0000-0000-0000-000000000002";
+
+const PUBLIC_WORKSPACE: Workspace = {
+  id: PUBLIC_WORKSPACE_ID,
+  name: "Public Workspace",
+  slug: "public",
+  logo_url: null,
+  owner_id: "00000000-0000-0000-0000-000000000001",
+  member_cap: 999999,
+  is_current: true,
+};
 
 interface Workspace {
   id: string;
@@ -32,36 +43,25 @@ interface WorkspaceContextValue {
 const WorkspaceContext = createContext<WorkspaceContextValue | undefined>(undefined);
 
 export function WorkspaceProvider({ children }: { children: ReactNode }) {
-  const { session } = useAuth();
-  const getMine = useServerFn(getMyWorkspaces);
   const getMembers = useServerFn(getWorkspaceMembers);
-  const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
-  const [workspace, setWorkspace] = useState<Workspace | null>(null);
   const [members, setMembers] = useState<Member[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
 
   const refresh = useCallback(async () => {
-    if (!session) return;
-    setLoading(true);
     try {
-      const r = await getMine();
-      setWorkspaces(r.workspaces as Workspace[]);
-      setWorkspace(r.current as Workspace | null);
-      if (r.current) {
-        const m = await getMembers({ data: { workspaceId: r.current.id } });
-        setMembers(m.members as Member[]);
-      }
-    } finally {
-      setLoading(false);
+      const m = await getMembers({ data: { workspaceId: PUBLIC_WORKSPACE_ID } });
+      setMembers(m.members as Member[]);
+    } catch {
+      // ignore — members are optional
     }
-  }, [session, getMine, getMembers]);
+  }, [getMembers]);
 
   useEffect(() => {
-    if (session) refresh();
-  }, [session, refresh]);
+    refresh();
+  }, [refresh]);
 
   return (
-    <WorkspaceContext.Provider value={{ workspace, workspaces, members, loading, refresh }}>
+    <WorkspaceContext.Provider value={{ workspace: PUBLIC_WORKSPACE, workspaces: [PUBLIC_WORKSPACE], members, loading, refresh }}>
       {children}
     </WorkspaceContext.Provider>
   );
