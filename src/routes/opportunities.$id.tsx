@@ -19,6 +19,7 @@ import { ArrowLeft, Plus, Loader2 } from "lucide-react";
 import { formatDistanceToNow, format } from "date-fns";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { OpportunityTimeline } from "@/components/opportunity-timeline";
 
 export const Route = createFileRoute("/opportunities/$id")({
   component: OppDetailPage,
@@ -212,6 +213,15 @@ function OppDetailPage() {
                 })}
               </div>
             </Card>
+
+            {/* Timeline */}
+            <OpportunityTimeline
+              notes={data.notes}
+              stageEvents={data.stageEvents}
+              tasks={data.tasks}
+              comments={data.comments}
+              members={members as any}
+            />
           </div>
 
           {/* RIGHT col */}

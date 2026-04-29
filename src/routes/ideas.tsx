@@ -12,6 +12,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { listIdeas, createIdea, updateIdeaStatus, promoteIdeaToOpportunity, deleteIdea } from "@/server/ideas.functions";
 import { useWorkspace } from "@/lib/workspace-context";
 import { toast } from "sonner";
+import { DocImporter } from "@/components/doc-importer";
 
 export const Route = createFileRoute("/ideas")({
   component: IdeasPage,
@@ -72,6 +73,8 @@ function IdeasPage() {
             <h1 className="text-2xl font-semibold tracking-tight">Ideas</h1>
             <p className="text-sm text-muted-foreground mt-1">Capture, explore, promote.</p>
           </div>
+          <div className="flex items-center gap-2">
+          <DocImporter defaultMode="ideas" onImported={reload} />
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild><Button><Plus className="h-4 w-4 mr-1" />New idea</Button></DialogTrigger>
             <DialogContent>
@@ -86,6 +89,7 @@ function IdeasPage() {
               </DialogFooter>
             </DialogContent>
           </Dialog>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">

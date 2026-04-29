@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { notifyUsers } from "./notify.server";
 
 export const listMeetings = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -64,8 +65,25 @@ export const updateMeeting = createServerFn({ method: "POST" })
     }).parse(d),
   )
   .handler(async ({ data, context }) => {
-    const { supabase } = context;
+    const { supabase, userId } = context;
+    const { data: prev } = await supabase.from("meetings").select("workspace_id, title, scheduled_at").eq("id", data.id).single();
     const { data: m, error } = await supabase.from("meetings").update(data.patch).eq("id", data.id).select().single();
     if (error) throw new Error(error.message);
+    // Notify on substantive changes (title, schedule). Skip notes auto-saves.
+    const titleChanged = data.patch.title !== undefined && data.patch.title !== prev?.title;
+    const scheduleChanged = data.patch.scheduled_at !== undefined && data.patch.scheduled_at !== prev?.scheduled_at;
+    if (prev && (titleChanged || scheduleChanged)) {
+      const { data: members } = await supabase
+        .from("workspace_members").select("user_id").eq("workspace_id", prev.workspace_id);
+      await notifyUsers(supabase, {
+        workspaceId: prev.workspace_id,
+        actorId: userId,
+        userIds: (members ?? []).map((x) => x.user_id),
+        verb: "meeting_updated",
+        body: `updated meeting "${m.title}"`,
+        entityType: "meeting",
+        entityId: m.id,
+      });
+    }
     return { meeting: m };
   });
