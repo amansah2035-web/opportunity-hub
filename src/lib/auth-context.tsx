@@ -11,8 +11,8 @@ const SYSTEM_USER_ID = "00000000-0000-0000-0000-000000000001";
 const fakeUser = {
   id: SYSTEM_USER_ID,
   email: "system@public.local",
-  user_metadata: { display_name: "System" },
-} as unknown as { id: string; email: string; user_metadata: Record<string, unknown> };
+  user_metadata: { display_name: "System" } as Record<string, string>,
+};
 
 const fakeSession = {
   user: fakeUser,
