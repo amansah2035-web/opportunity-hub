@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { notifyUsers, resolveMentions } from "./notify.server";
 
 const STAGES = ["discover","qualify","proposal","negotiation","won","lost"] as const;
 const HEALTHS = ["on_track","at_risk","blocked"] as const;
@@ -169,6 +170,18 @@ export const addOpportunityNote = createServerFn({ method: "POST" })
       entity_id: data.opportunityId,
       metadata: { title: opp.title },
     });
+    const mentioned = await resolveMentions(supabase, opp.workspace_id, data.body);
+    if (mentioned.length > 0) {
+      await notifyUsers(supabase, {
+        workspaceId: opp.workspace_id,
+        actorId: userId,
+        userIds: mentioned,
+        verb: "mentioned",
+        body: `mentioned you in a note on "${opp.title}"`,
+        entityType: "opportunity",
+        entityId: data.opportunityId,
+      });
+    }
     return { note };
   });
 
@@ -192,6 +205,18 @@ export const addComment = createServerFn({ method: "POST" })
       body: data.body,
     }).select().single();
     if (error) throw new Error(error.message);
+    const mentioned = await resolveMentions(supabase, data.workspaceId, data.body);
+    if (mentioned.length > 0) {
+      await notifyUsers(supabase, {
+        workspaceId: data.workspaceId,
+        actorId: userId,
+        userIds: mentioned,
+        verb: "mentioned",
+        body: `mentioned you in a comment`,
+        entityType: data.parentType,
+        entityId: data.parentId,
+      });
+    }
     return { comment: c };
   });
 
@@ -212,6 +237,7 @@ export const upsertTask = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     if (data.id) {
+      const { data: prev } = await supabase.from("tasks").select("assignee_id, workspace_id, parent_type, parent_id").eq("id", data.id).single();
       const { data: t, error } = await supabase.from("tasks").update({
         title: data.title,
         status: data.status,
@@ -220,6 +246,18 @@ export const upsertTask = createServerFn({ method: "POST" })
         completed_at: data.status === "done" ? new Date().toISOString() : null,
       }).eq("id", data.id).select().single();
       if (error) throw new Error(error.message);
+      // Notify on new assignment (changed)
+      if (data.assignee_id && prev && prev.assignee_id !== data.assignee_id) {
+        await notifyUsers(supabase, {
+          workspaceId: prev.workspace_id,
+          actorId: userId,
+          userIds: [data.assignee_id],
+          verb: "task_assigned",
+          body: `assigned you a task: "${data.title}"`,
+          entityType: (prev.parent_type as any) ?? null,
+          entityId: prev.parent_id ?? null,
+        });
+      }
       return { task: t };
     }
     const { data: t, error } = await supabase.from("tasks").insert({
@@ -233,6 +271,17 @@ export const upsertTask = createServerFn({ method: "POST" })
       created_by: userId,
     }).select().single();
     if (error) throw new Error(error.message);
+    if (data.assignee_id) {
+      await notifyUsers(supabase, {
+        workspaceId: data.workspaceId,
+        actorId: userId,
+        userIds: [data.assignee_id],
+        verb: "task_assigned",
+        body: `assigned you a task: "${data.title}"`,
+        entityType: (data.parentType as any) ?? null,
+        entityId: data.parentId ?? null,
+      });
+    }
     return { task: t };
   });
 
