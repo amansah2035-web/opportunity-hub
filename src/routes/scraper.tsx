@@ -280,6 +280,17 @@ function ScraperPage() {
                         </span>
                       </div>
                     </button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      title="Re-scrape and overwrite"
+                      disabled={rescrapingId === p.id}
+                      onClick={() => rescrapeSavedPage(p.id)}
+                    >
+                      {rescrapingId === p.id
+                        ? <Loader2 className="h-4 w-4 animate-spin" />
+                        : <RefreshCw className="h-4 w-4" />}
+                    </Button>
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
                         <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive">
@@ -319,6 +330,19 @@ function ScraperPage() {
                 )}
               </div>
               <Button variant="ghost" size="sm" onClick={() => { setOpenSavedId(null); setOpenSaved(null); }}>Close</Button>
+              {openSaved && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={rescrapingId === openSavedId}
+                  onClick={() => openSavedId && rescrapeSavedPage(openSavedId)}
+                >
+                  {rescrapingId === openSavedId
+                    ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />
+                    : <RefreshCw className="h-4 w-4 mr-1.5" />}
+                  Re-scrape
+                </Button>
+              )}
             </CardHeader>
             <CardContent>
               {!openSaved ? (
