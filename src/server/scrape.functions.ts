@@ -7,42 +7,53 @@ const InputSchema = z.object({
   formats: z.array(z.enum(["markdown", "html", "links", "summary"])).min(1).max(4).optional(),
 });
 
+type FirecrawlResult = {
+  url: string;
+  markdown?: string;
+  html?: string;
+  summary?: string;
+  links?: string[];
+  metadata?: Record<string, any>;
+};
+
+async function callFirecrawl(url: string, formats?: string[]): Promise<FirecrawlResult> {
+  const apiKey = process.env.FIRECRAWL_API_KEY;
+  if (!apiKey) throw new Error("Scraper is not configured");
+
+  const res = await fetch("https://api.firecrawl.dev/v2/scrape", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      url,
+      formats: formats ?? ["markdown", "summary"],
+      onlyMainContent: true,
+    }),
+  });
+
+  const json: any = await res.json().catch(() => null);
+  if (!res.ok) {
+    const msg = json?.error || json?.message || `Scrape failed (${res.status})`;
+    throw new Error(msg);
+  }
+  const root = json?.data ?? json ?? {};
+  return {
+    url,
+    markdown: root.markdown,
+    html: root.html,
+    summary: root.summary,
+    links: root.links,
+    metadata: root.metadata,
+  };
+}
+
 export const scrapeUrl = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => InputSchema.parse(d))
   .handler(async ({ data }) => {
-    const apiKey = process.env.FIRECRAWL_API_KEY;
-    if (!apiKey) throw new Error("Scraper is not configured");
-
-    const res = await fetch("https://api.firecrawl.dev/v2/scrape", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        url: data.url,
-        formats: data.formats ?? ["markdown", "summary"],
-        onlyMainContent: true,
-      }),
-    });
-
-    const json: any = await res.json().catch(() => null);
-    if (!res.ok) {
-      const msg = json?.error || json?.message || `Scrape failed (${res.status})`;
-      throw new Error(msg);
-    }
-
-    // SDK v2 returns fields on the result; REST may wrap in `data`.
-    const root = json?.data ?? json ?? {};
-    return {
-      url: data.url,
-      markdown: root.markdown as string | undefined,
-      html: root.html as string | undefined,
-      summary: root.summary as string | undefined,
-      links: (root.links as string[] | undefined) ?? undefined,
-      metadata: (root.metadata as Record<string, any> | undefined) ?? undefined,
-    };
+    return callFirecrawl(data.url, data.formats);
   });
 
 const SaveSchema = z.object({
