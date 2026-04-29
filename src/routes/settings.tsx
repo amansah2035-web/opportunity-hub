@@ -3,9 +3,7 @@ import { AppShell } from "@/components/app-shell";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
 import { useWorkspace } from "@/lib/workspace-context";
-import { useAuth } from "@/lib/auth-context";
 import { useState } from "react";
 
 export const Route = createFileRoute("/settings")({
@@ -15,7 +13,6 @@ export const Route = createFileRoute("/settings")({
 
 function SettingsPage() {
   const { workspace } = useWorkspace();
-  const { user, signOut } = useAuth();
   const [name, setName] = useState(workspace?.name ?? "");
 
   return (
