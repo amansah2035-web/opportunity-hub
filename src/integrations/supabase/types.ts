@@ -365,6 +365,51 @@ export type Database = {
         }
         Relationships: []
       }
+      scraped_pages: {
+        Row: {
+          byte_size: number
+          created_at: string
+          created_by: string
+          formats: string[]
+          id: string
+          links: string[]
+          markdown: string | null
+          status_code: number | null
+          summary: string | null
+          title: string | null
+          url: string
+          workspace_id: string
+        }
+        Insert: {
+          byte_size?: number
+          created_at?: string
+          created_by: string
+          formats?: string[]
+          id?: string
+          links?: string[]
+          markdown?: string | null
+          status_code?: number | null
+          summary?: string | null
+          title?: string | null
+          url: string
+          workspace_id: string
+        }
+        Update: {
+          byte_size?: number
+          created_at?: string
+          created_by?: string
+          formats?: string[]
+          id?: string
+          links?: string[]
+          markdown?: string | null
+          status_code?: number | null
+          summary?: string | null
+          title?: string | null
+          url?: string
+          workspace_id?: string
+        }
+        Relationships: []
+      }
       tasks: {
         Row: {
           assignee_id: string | null
