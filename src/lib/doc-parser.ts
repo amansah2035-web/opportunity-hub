@@ -103,14 +103,14 @@ export function parseMeeting(text: string): ParsedMeeting {
     sections.find((s) => re.test(s.heading))?.body.join("\n").trim();
 
   const agenda = findSection(/agenda/i);
-  const notes =
-    findSection(/(notes|minutes|discussion|summary)/i) ??
-    sections
-      .filter((s) => s.heading !== "_root" && !/agenda/i.test(s.heading))
-      .map((s) => `## ${s.heading}\n${s.body.join("\n").trim()}`)
-      .join("\n\n")
-      .trim() ||
-    sections.find((s) => s.heading === "_root")?.body.join("\n").trim();
+  const explicitNotes = findSection(/(notes|minutes|discussion|summary)/i);
+  const otherSections = sections
+    .filter((s) => s.heading !== "_root" && !/agenda/i.test(s.heading))
+    .map((s) => `## ${s.heading}\n${s.body.join("\n").trim()}`)
+    .join("\n\n")
+    .trim();
+  const rootBody = sections.find((s) => s.heading === "_root")?.body.join("\n").trim();
+  const notes = explicitNotes || otherSections || rootBody;
 
   return {
     title: (title || "Imported meeting").slice(0, 200),
