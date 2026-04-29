@@ -12,6 +12,7 @@ import { listMeetings, createMeeting } from "@/server/meetings.functions";
 import { useWorkspace } from "@/lib/workspace-context";
 import { format } from "date-fns";
 import { toast } from "sonner";
+import { DocImporter } from "@/components/doc-importer";
 
 export const Route = createFileRoute("/meetings")({
   component: MeetingsPage,
@@ -50,6 +51,8 @@ function MeetingsPage() {
             <h1 className="text-2xl font-semibold tracking-tight">Meetings</h1>
             <p className="text-sm text-muted-foreground mt-1">Schedule, run, and capture action items.</p>
           </div>
+          <div className="flex items-center gap-2">
+          <DocImporter defaultMode="meeting" onImported={reload} />
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild><Button><Plus className="h-4 w-4 mr-1" />New meeting</Button></DialogTrigger>
             <DialogContent>
@@ -71,6 +74,7 @@ function MeetingsPage() {
               </DialogFooter>
             </DialogContent>
           </Dialog>
+          </div>
         </div>
 
         <Section label="Upcoming" items={upcoming} />
