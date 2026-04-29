@@ -114,7 +114,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <SidebarTrigger />
             <GlobalSearch />
             <div className="ml-auto flex items-center gap-2">
-              <span className="text-xs text-muted-foreground hidden md:inline">{workspace.name}</span>
+              <span className="text-xs text-muted-foreground hidden md:inline">{workspace?.name}</span>
               <NotificationBell />
             </div>
           </header>
