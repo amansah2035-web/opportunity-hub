@@ -133,3 +133,44 @@ export const deleteScrape = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true };
   });
+
+export const rescrapeSaved = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { supabase } = context;
+    const { data: existing, error: readErr } = await supabase
+      .from("scraped_pages")
+      .select("id, url, workspace_id")
+      .eq("id", data.id)
+      .maybeSingle();
+    if (readErr) throw new Error(readErr.message);
+    if (!existing) throw new Error("Saved page not found");
+
+    const result = await callFirecrawl(existing.url);
+
+    const formats: string[] = [];
+    if (result.markdown) formats.push("markdown");
+    if (result.summary) formats.push("summary");
+    if (result.links?.length) formats.push("links");
+    if (result.html) formats.push("html");
+
+    const byteSize = (result.markdown?.length ?? 0) + (result.summary?.length ?? 0);
+
+    const { data: updated, error: updErr } = await supabase
+      .from("scraped_pages")
+      .update({
+        title: (result.metadata?.title as string) ?? null,
+        summary: result.summary ?? null,
+        markdown: result.markdown ?? null,
+        links: result.links ?? [],
+        formats,
+        status_code: (result.metadata?.statusCode as number) ?? null,
+        byte_size: byteSize,
+      })
+      .eq("id", data.id)
+      .select()
+      .single();
+    if (updErr) throw new Error(updErr.message);
+    return { page: updated };
+  });
