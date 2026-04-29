@@ -275,22 +275,30 @@ export const getWorkspaceMembers = createServerFn({ method: "GET" })
 
     const { data: members, error } = await supabaseAdmin
       .from("workspace_members")
-      .select("user_id, joined_at, profile:profiles(id, display_name, avatar_url, email)")
+      .select("user_id, joined_at")
       .eq("workspace_id", data.workspaceId);
     if (error) throw new Error(error.message);
 
-    const { data: roles } = await supabaseAdmin
-      .from("user_roles")
-      .select("user_id, role")
-      .eq("workspace_id", data.workspaceId);
+    const userIds = (members ?? []).map((m) => m.user_id);
+    const [{ data: profiles }, { data: roles }] = await Promise.all([
+      supabaseAdmin.from("profiles").select("id, display_name, avatar_url, email").in("id", userIds.length ? userIds : ["00000000-0000-0000-0000-000000000000"]),
+      supabaseAdmin.from("user_roles").select("user_id, role").eq("workspace_id", data.workspaceId),
+    ]);
 
+    const profileMap = new Map((profiles ?? []).map((p) => [p.id, p]));
     const roleMap = new Map((roles ?? []).map((r) => [r.user_id, r.role as string]));
 
     return {
-      members: (members ?? []).map((m) => ({
-        ...(m.profile as any),
-        joined_at: m.joined_at,
-        role: roleMap.get(m.user_id) ?? "member",
-      })),
+      members: (members ?? []).map((m) => {
+        const p = profileMap.get(m.user_id);
+        return {
+          id: m.user_id,
+          display_name: p?.display_name ?? null,
+          avatar_url: p?.avatar_url ?? null,
+          email: p?.email ?? null,
+          joined_at: m.joined_at,
+          role: roleMap.get(m.user_id) ?? "member",
+        };
+      }),
     };
   });

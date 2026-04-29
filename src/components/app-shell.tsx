@@ -1,5 +1,5 @@
 import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import {
   Sidebar,
   SidebarContent,
@@ -24,15 +24,13 @@ import {
   Settings,
   LogOut,
   Bell,
-  Search,
 } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { useAuth } from "@/lib/auth-context";
-import { useServerFn } from "@tanstack/react-start";
-import { getMyWorkspaces } from "@/server/workspaces.functions";
+import { useWorkspace } from "@/lib/workspace-context";
 import { Loader2 } from "lucide-react";
+import { GlobalSearch } from "@/components/global-search";
 
 const navItems = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard },
@@ -123,10 +121,8 @@ function UserMenuItem({ collapsed }: { collapsed: boolean }) {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { session, loading } = useAuth();
+  const { workspace, loading: wsLoading } = useWorkspace();
   const navigate = useNavigate();
-  const getMine = useServerFn(getMyWorkspaces);
-  const [checking, setChecking] = useState(true);
-  const [hasWorkspace, setHasWorkspace] = useState(false);
 
   useEffect(() => {
     if (loading) return;
@@ -134,26 +130,18 @@ export function AppShell({ children }: { children: ReactNode }) {
       navigate({ to: "/auth" });
       return;
     }
-    getMine()
-      .then((res) => {
-        if (res.workspaces.length === 0) {
-          // Check for pending invite first
-          const pending = sessionStorage.getItem("pending_invite");
-          if (pending) {
-            sessionStorage.removeItem("pending_invite");
-            navigate({ to: "/invite/$token", params: { token: pending } });
-          } else {
-            navigate({ to: "/onboarding" });
-          }
-        } else {
-          setHasWorkspace(true);
-        }
-      })
-      .catch(() => setChecking(false))
-      .finally(() => setChecking(false));
-  }, [loading, session, navigate, getMine]);
+    if (!wsLoading && !workspace) {
+      const pending = sessionStorage.getItem("pending_invite");
+      if (pending) {
+        sessionStorage.removeItem("pending_invite");
+        navigate({ to: "/invite/$token", params: { token: pending } });
+      } else {
+        navigate({ to: "/onboarding" });
+      }
+    }
+  }, [loading, session, navigate, wsLoading, workspace]);
 
-  if (loading || checking || !hasWorkspace) {
+  if (loading || wsLoading || !workspace) {
     return (
       <div className="min-h-screen grid place-items-center">
         <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
@@ -168,16 +156,13 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="flex-1 flex flex-col min-w-0">
           <header className="h-14 border-b flex items-center gap-3 px-4 bg-background/80 backdrop-blur sticky top-0 z-10">
             <SidebarTrigger />
-            <div className="relative flex-1 max-w-md">
-              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-              <Input
-                placeholder="Search opportunities, notes, ideas…"
-                className="pl-8 h-9 bg-muted/30 border-transparent focus-visible:bg-background"
-              />
+            <GlobalSearch />
+            <div className="ml-auto flex items-center gap-2">
+              <span className="text-xs text-muted-foreground hidden md:inline">{workspace.name}</span>
+              <Button variant="ghost" size="icon" className="h-9 w-9">
+                <Bell className="h-4 w-4" />
+              </Button>
             </div>
-            <Button variant="ghost" size="icon" className="h-9 w-9">
-              <Bell className="h-4 w-4" />
-            </Button>
           </header>
           <main className="flex-1 overflow-auto">{children}</main>
         </div>
