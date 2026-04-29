@@ -26,7 +26,7 @@ export type Database = {
           workspace_id: string
         }
         Insert: {
-          actor_id: string
+          actor_id?: string
           created_at?: string
           entity_id?: string | null
           entity_type?: Database["public"]["Enums"]["entity_type"] | null
@@ -59,7 +59,7 @@ export type Database = {
           workspace_id: string
         }
         Insert: {
-          author_id: string
+          author_id?: string
           body: string
           created_at?: string
           id?: string
@@ -95,7 +95,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string
-          created_by: string
+          created_by?: string
           description?: string | null
           id?: string
           promoted_to_opportunity_id?: string | null
@@ -142,7 +142,7 @@ export type Database = {
         Insert: {
           agenda?: string | null
           created_at?: string
-          created_by: string
+          created_by?: string
           id?: string
           notes?: string | null
           scheduled_at?: string | null
@@ -225,7 +225,7 @@ export type Database = {
         Insert: {
           archived_at?: string | null
           created_at?: string
-          created_by: string
+          created_by?: string
           currency?: string | null
           due_at?: string | null
           health?: Database["public"]["Enums"]["opportunity_health"]
@@ -273,7 +273,7 @@ export type Database = {
           workspace_id: string
         }
         Insert: {
-          author_id: string
+          author_id?: string
           body: string
           created_at?: string
           edited_at?: string | null
@@ -312,7 +312,7 @@ export type Database = {
         }
         Insert: {
           changed_at?: string
-          changed_by: string
+          changed_by?: string
           from_stage?: Database["public"]["Enums"]["opportunity_stage"] | null
           id?: string
           opportunity_id: string
@@ -383,7 +383,7 @@ export type Database = {
         Insert: {
           byte_size?: number
           created_at?: string
-          created_by: string
+          created_by?: string
           formats?: string[]
           id?: string
           links?: string[]
@@ -429,7 +429,7 @@ export type Database = {
           assignee_id?: string | null
           completed_at?: string | null
           created_at?: string
-          created_by: string
+          created_by?: string
           due_at?: string | null
           id?: string
           parent_id?: string | null
@@ -508,7 +508,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string
-          created_by: string
+          created_by?: string
           expires_at?: string | null
           id?: string
           max_uses?: number | null

@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireSupabaseAuth } from "@/server/_public-auth";
 import { notifyUsers } from "./notify.server";
 
 export const listMeetings = createServerFn({ method: "GET" })
