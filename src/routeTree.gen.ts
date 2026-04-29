@@ -11,15 +11,13 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as TeamRouteImport } from './routes/team'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as ScraperRouteImport } from './routes/scraper'
 import { Route as OpportunitiesRouteImport } from './routes/opportunities'
-import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as MeetingsRouteImport } from './routes/meetings'
 import { Route as IdeasRouteImport } from './routes/ideas'
-import { Route as AuthRouteImport } from './routes/auth'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as OpportunitiesIdRouteImport } from './routes/opportunities.$id'
 import { Route as MeetingsIdRouteImport } from './routes/meetings.$id'
-import { Route as InviteTokenRouteImport } from './routes/invite.$token'
 
 const TeamRoute = TeamRouteImport.update({
   id: '/team',
@@ -31,14 +29,14 @@ const SettingsRoute = SettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ScraperRoute = ScraperRouteImport.update({
+  id: '/scraper',
+  path: '/scraper',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OpportunitiesRoute = OpportunitiesRouteImport.update({
   id: '/opportunities',
   path: '/opportunities',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const OnboardingRoute = OnboardingRouteImport.update({
-  id: '/onboarding',
-  path: '/onboarding',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MeetingsRoute = MeetingsRouteImport.update({
@@ -49,11 +47,6 @@ const MeetingsRoute = MeetingsRouteImport.update({
 const IdeasRoute = IdeasRouteImport.update({
   id: '/ideas',
   path: '/ideas',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthRoute = AuthRouteImport.update({
-  id: '/auth',
-  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IndexRoute = IndexRouteImport.update({
@@ -71,49 +64,38 @@ const MeetingsIdRoute = MeetingsIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => MeetingsRoute,
 } as any)
-const InviteTokenRoute = InviteTokenRouteImport.update({
-  id: '/invite/$token',
-  path: '/invite/$token',
-  getParentRoute: () => rootRouteImport,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/auth': typeof AuthRoute
   '/ideas': typeof IdeasRoute
   '/meetings': typeof MeetingsRouteWithChildren
-  '/onboarding': typeof OnboardingRoute
   '/opportunities': typeof OpportunitiesRouteWithChildren
+  '/scraper': typeof ScraperRoute
   '/settings': typeof SettingsRoute
   '/team': typeof TeamRoute
-  '/invite/$token': typeof InviteTokenRoute
   '/meetings/$id': typeof MeetingsIdRoute
   '/opportunities/$id': typeof OpportunitiesIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/auth': typeof AuthRoute
   '/ideas': typeof IdeasRoute
   '/meetings': typeof MeetingsRouteWithChildren
-  '/onboarding': typeof OnboardingRoute
   '/opportunities': typeof OpportunitiesRouteWithChildren
+  '/scraper': typeof ScraperRoute
   '/settings': typeof SettingsRoute
   '/team': typeof TeamRoute
-  '/invite/$token': typeof InviteTokenRoute
   '/meetings/$id': typeof MeetingsIdRoute
   '/opportunities/$id': typeof OpportunitiesIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/auth': typeof AuthRoute
   '/ideas': typeof IdeasRoute
   '/meetings': typeof MeetingsRouteWithChildren
-  '/onboarding': typeof OnboardingRoute
   '/opportunities': typeof OpportunitiesRouteWithChildren
+  '/scraper': typeof ScraperRoute
   '/settings': typeof SettingsRoute
   '/team': typeof TeamRoute
-  '/invite/$token': typeof InviteTokenRoute
   '/meetings/$id': typeof MeetingsIdRoute
   '/opportunities/$id': typeof OpportunitiesIdRoute
 }
@@ -121,54 +103,46 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/auth'
     | '/ideas'
     | '/meetings'
-    | '/onboarding'
     | '/opportunities'
+    | '/scraper'
     | '/settings'
     | '/team'
-    | '/invite/$token'
     | '/meetings/$id'
     | '/opportunities/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/auth'
     | '/ideas'
     | '/meetings'
-    | '/onboarding'
     | '/opportunities'
+    | '/scraper'
     | '/settings'
     | '/team'
-    | '/invite/$token'
     | '/meetings/$id'
     | '/opportunities/$id'
   id:
     | '__root__'
     | '/'
-    | '/auth'
     | '/ideas'
     | '/meetings'
-    | '/onboarding'
     | '/opportunities'
+    | '/scraper'
     | '/settings'
     | '/team'
-    | '/invite/$token'
     | '/meetings/$id'
     | '/opportunities/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AuthRoute: typeof AuthRoute
   IdeasRoute: typeof IdeasRoute
   MeetingsRoute: typeof MeetingsRouteWithChildren
-  OnboardingRoute: typeof OnboardingRoute
   OpportunitiesRoute: typeof OpportunitiesRouteWithChildren
+  ScraperRoute: typeof ScraperRoute
   SettingsRoute: typeof SettingsRoute
   TeamRoute: typeof TeamRoute
-  InviteTokenRoute: typeof InviteTokenRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -187,18 +161,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/scraper': {
+      id: '/scraper'
+      path: '/scraper'
+      fullPath: '/scraper'
+      preLoaderRoute: typeof ScraperRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/opportunities': {
       id: '/opportunities'
       path: '/opportunities'
       fullPath: '/opportunities'
       preLoaderRoute: typeof OpportunitiesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/onboarding': {
-      id: '/onboarding'
-      path: '/onboarding'
-      fullPath: '/onboarding'
-      preLoaderRoute: typeof OnboardingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/meetings': {
@@ -213,13 +187,6 @@ declare module '@tanstack/react-router' {
       path: '/ideas'
       fullPath: '/ideas'
       preLoaderRoute: typeof IdeasRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth': {
-      id: '/auth'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/': {
@@ -242,13 +209,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/meetings/$id'
       preLoaderRoute: typeof MeetingsIdRouteImport
       parentRoute: typeof MeetingsRoute
-    }
-    '/invite/$token': {
-      id: '/invite/$token'
-      path: '/invite/$token'
-      fullPath: '/invite/$token'
-      preLoaderRoute: typeof InviteTokenRouteImport
-      parentRoute: typeof rootRouteImport
     }
   }
 }
@@ -279,14 +239,12 @@ const OpportunitiesRouteWithChildren = OpportunitiesRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AuthRoute: AuthRoute,
   IdeasRoute: IdeasRoute,
   MeetingsRoute: MeetingsRouteWithChildren,
-  OnboardingRoute: OnboardingRoute,
   OpportunitiesRoute: OpportunitiesRouteWithChildren,
+  ScraperRoute: ScraperRoute,
   SettingsRoute: SettingsRoute,
   TeamRoute: TeamRoute,
-  InviteTokenRoute: InviteTokenRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

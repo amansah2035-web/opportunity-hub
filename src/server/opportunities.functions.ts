@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireSupabaseAuth } from "@/server/_public-auth";
 import { notifyUsers, resolveMentions } from "./notify.server";
 
 const STAGES = ["discover","qualify","proposal","negotiation","won","lost"] as const;

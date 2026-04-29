@@ -3,9 +3,7 @@ import { AppShell } from "@/components/app-shell";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
 import { useWorkspace } from "@/lib/workspace-context";
-import { useAuth } from "@/lib/auth-context";
 import { useState } from "react";
 
 export const Route = createFileRoute("/settings")({
@@ -15,7 +13,6 @@ export const Route = createFileRoute("/settings")({
 
 function SettingsPage() {
   const { workspace } = useWorkspace();
-  const { user, signOut } = useAuth();
   const [name, setName] = useState(workspace?.name ?? "");
 
   return (
@@ -44,14 +41,6 @@ function SettingsPage() {
             <Input value={workspace?.member_cap ?? 5} readOnly disabled className="mt-1" />
             <p className="text-[11px] text-muted-foreground mt-1">Workspaces are limited to 5 members in v1.</p>
           </div>
-        </Card>
-
-        <Card className="p-5 space-y-3">
-          <div>
-            <h3 className="text-sm font-semibold mb-1">Account</h3>
-            <p className="text-xs text-muted-foreground">Signed in as <span className="font-medium text-foreground">{user?.email}</span></p>
-          </div>
-          <Button variant="outline" onClick={signOut}>Sign out</Button>
         </Card>
 
         <Card className="p-5 space-y-2 bg-muted/30">
