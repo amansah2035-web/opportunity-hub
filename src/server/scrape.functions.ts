@@ -41,6 +41,6 @@ export const scrapeUrl = createServerFn({ method: "POST" })
       html: root.html as string | undefined,
       summary: root.summary as string | undefined,
       links: (root.links as string[] | undefined) ?? undefined,
-      metadata: root.metadata as Record<string, unknown> | undefined,
+      metadata: (root.metadata as Record<string, any> | undefined) ?? undefined,
     };
   });
