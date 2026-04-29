@@ -46,14 +46,6 @@ function SettingsPage() {
           </div>
         </Card>
 
-        <Card className="p-5 space-y-3">
-          <div>
-            <h3 className="text-sm font-semibold mb-1">Account</h3>
-            <p className="text-xs text-muted-foreground">Signed in as <span className="font-medium text-foreground">{user?.email}</span></p>
-          </div>
-          <Button variant="outline" onClick={signOut}>Sign out</Button>
-        </Card>
-
         <Card className="p-5 space-y-2 bg-muted/30">
           <h3 className="text-sm font-semibold">About Cohort</h3>
           <p className="text-xs text-muted-foreground">
