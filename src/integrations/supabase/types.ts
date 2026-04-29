@@ -14,6 +14,330 @@ export type Database = {
   }
   public: {
     Tables: {
+      activity_events: {
+        Row: {
+          actor_id: string
+          created_at: string
+          entity_id: string | null
+          entity_type: Database["public"]["Enums"]["entity_type"] | null
+          id: string
+          metadata: Json | null
+          verb: string
+          workspace_id: string
+        }
+        Insert: {
+          actor_id: string
+          created_at?: string
+          entity_id?: string | null
+          entity_type?: Database["public"]["Enums"]["entity_type"] | null
+          id?: string
+          metadata?: Json | null
+          verb: string
+          workspace_id: string
+        }
+        Update: {
+          actor_id?: string
+          created_at?: string
+          entity_id?: string | null
+          entity_type?: Database["public"]["Enums"]["entity_type"] | null
+          id?: string
+          metadata?: Json | null
+          verb?: string
+          workspace_id?: string
+        }
+        Relationships: []
+      }
+      comments: {
+        Row: {
+          author_id: string
+          body: string
+          created_at: string
+          id: string
+          mentions: string[] | null
+          parent_id: string
+          parent_type: Database["public"]["Enums"]["entity_type"]
+          workspace_id: string
+        }
+        Insert: {
+          author_id: string
+          body: string
+          created_at?: string
+          id?: string
+          mentions?: string[] | null
+          parent_id: string
+          parent_type: Database["public"]["Enums"]["entity_type"]
+          workspace_id: string
+        }
+        Update: {
+          author_id?: string
+          body?: string
+          created_at?: string
+          id?: string
+          mentions?: string[] | null
+          parent_id?: string
+          parent_type?: Database["public"]["Enums"]["entity_type"]
+          workspace_id?: string
+        }
+        Relationships: []
+      }
+      ideas: {
+        Row: {
+          created_at: string
+          created_by: string
+          description: string | null
+          id: string
+          promoted_to_opportunity_id: string | null
+          status: Database["public"]["Enums"]["idea_status"]
+          tags: string[] | null
+          title: string
+          updated_at: string
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          description?: string | null
+          id?: string
+          promoted_to_opportunity_id?: string | null
+          status?: Database["public"]["Enums"]["idea_status"]
+          tags?: string[] | null
+          title: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          id?: string
+          promoted_to_opportunity_id?: string | null
+          status?: Database["public"]["Enums"]["idea_status"]
+          tags?: string[] | null
+          title?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ideas_promoted_to_opportunity_id_fkey"
+            columns: ["promoted_to_opportunity_id"]
+            isOneToOne: false
+            referencedRelation: "opportunities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      meetings: {
+        Row: {
+          agenda: string | null
+          created_at: string
+          created_by: string
+          id: string
+          notes: string | null
+          scheduled_at: string | null
+          title: string
+          updated_at: string
+          workspace_id: string
+        }
+        Insert: {
+          agenda?: string | null
+          created_at?: string
+          created_by: string
+          id?: string
+          notes?: string | null
+          scheduled_at?: string | null
+          title: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          agenda?: string | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          notes?: string | null
+          scheduled_at?: string | null
+          title?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: []
+      }
+      notifications: {
+        Row: {
+          actor_id: string | null
+          body: string | null
+          created_at: string
+          entity_id: string | null
+          entity_type: Database["public"]["Enums"]["entity_type"] | null
+          id: string
+          read_at: string | null
+          user_id: string
+          verb: string
+          workspace_id: string
+        }
+        Insert: {
+          actor_id?: string | null
+          body?: string | null
+          created_at?: string
+          entity_id?: string | null
+          entity_type?: Database["public"]["Enums"]["entity_type"] | null
+          id?: string
+          read_at?: string | null
+          user_id: string
+          verb: string
+          workspace_id: string
+        }
+        Update: {
+          actor_id?: string | null
+          body?: string | null
+          created_at?: string
+          entity_id?: string | null
+          entity_type?: Database["public"]["Enums"]["entity_type"] | null
+          id?: string
+          read_at?: string | null
+          user_id?: string
+          verb?: string
+          workspace_id?: string
+        }
+        Relationships: []
+      }
+      opportunities: {
+        Row: {
+          archived_at: string | null
+          created_at: string
+          created_by: string
+          currency: string | null
+          due_at: string | null
+          health: Database["public"]["Enums"]["opportunity_health"]
+          id: string
+          last_activity_at: string
+          owner_id: string | null
+          source: string | null
+          stage: Database["public"]["Enums"]["opportunity_stage"]
+          summary: string | null
+          tags: string[] | null
+          title: string
+          updated_at: string
+          value_amount: number | null
+          workspace_id: string
+        }
+        Insert: {
+          archived_at?: string | null
+          created_at?: string
+          created_by: string
+          currency?: string | null
+          due_at?: string | null
+          health?: Database["public"]["Enums"]["opportunity_health"]
+          id?: string
+          last_activity_at?: string
+          owner_id?: string | null
+          source?: string | null
+          stage?: Database["public"]["Enums"]["opportunity_stage"]
+          summary?: string | null
+          tags?: string[] | null
+          title: string
+          updated_at?: string
+          value_amount?: number | null
+          workspace_id: string
+        }
+        Update: {
+          archived_at?: string | null
+          created_at?: string
+          created_by?: string
+          currency?: string | null
+          due_at?: string | null
+          health?: Database["public"]["Enums"]["opportunity_health"]
+          id?: string
+          last_activity_at?: string
+          owner_id?: string | null
+          source?: string | null
+          stage?: Database["public"]["Enums"]["opportunity_stage"]
+          summary?: string | null
+          tags?: string[] | null
+          title?: string
+          updated_at?: string
+          value_amount?: number | null
+          workspace_id?: string
+        }
+        Relationships: []
+      }
+      opportunity_notes: {
+        Row: {
+          author_id: string
+          body: string
+          created_at: string
+          edited_at: string | null
+          id: string
+          opportunity_id: string
+          workspace_id: string
+        }
+        Insert: {
+          author_id: string
+          body: string
+          created_at?: string
+          edited_at?: string | null
+          id?: string
+          opportunity_id: string
+          workspace_id: string
+        }
+        Update: {
+          author_id?: string
+          body?: string
+          created_at?: string
+          edited_at?: string | null
+          id?: string
+          opportunity_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "opportunity_notes_opportunity_id_fkey"
+            columns: ["opportunity_id"]
+            isOneToOne: false
+            referencedRelation: "opportunities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      opportunity_stage_events: {
+        Row: {
+          changed_at: string
+          changed_by: string
+          from_stage: Database["public"]["Enums"]["opportunity_stage"] | null
+          id: string
+          opportunity_id: string
+          to_stage: Database["public"]["Enums"]["opportunity_stage"]
+          workspace_id: string
+        }
+        Insert: {
+          changed_at?: string
+          changed_by: string
+          from_stage?: Database["public"]["Enums"]["opportunity_stage"] | null
+          id?: string
+          opportunity_id: string
+          to_stage: Database["public"]["Enums"]["opportunity_stage"]
+          workspace_id: string
+        }
+        Update: {
+          changed_at?: string
+          changed_by?: string
+          from_stage?: Database["public"]["Enums"]["opportunity_stage"] | null
+          id?: string
+          opportunity_id?: string
+          to_stage?: Database["public"]["Enums"]["opportunity_stage"]
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "opportunity_stage_events_opportunity_id_fkey"
+            columns: ["opportunity_id"]
+            isOneToOne: false
+            referencedRelation: "opportunities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -38,6 +362,51 @@ export type Database = {
           email?: string | null
           id?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      tasks: {
+        Row: {
+          assignee_id: string | null
+          completed_at: string | null
+          created_at: string
+          created_by: string
+          due_at: string | null
+          id: string
+          parent_id: string | null
+          parent_type: Database["public"]["Enums"]["entity_type"] | null
+          status: Database["public"]["Enums"]["task_status"]
+          title: string
+          updated_at: string
+          workspace_id: string
+        }
+        Insert: {
+          assignee_id?: string | null
+          completed_at?: string | null
+          created_at?: string
+          created_by: string
+          due_at?: string | null
+          id?: string
+          parent_id?: string | null
+          parent_type?: Database["public"]["Enums"]["entity_type"] | null
+          status?: Database["public"]["Enums"]["task_status"]
+          title: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          assignee_id?: string | null
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string
+          due_at?: string | null
+          id?: string
+          parent_id?: string | null
+          parent_type?: Database["public"]["Enums"]["entity_type"] | null
+          status?: Database["public"]["Enums"]["task_status"]
+          title?: string
+          updated_at?: string
+          workspace_id?: string
         }
         Relationships: []
       }
@@ -204,6 +573,17 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "member"
+      entity_type: "opportunity" | "idea" | "meeting"
+      idea_status: "new" | "exploring" | "ready" | "parked"
+      opportunity_health: "on_track" | "at_risk" | "blocked"
+      opportunity_stage:
+        | "discover"
+        | "qualify"
+        | "proposal"
+        | "negotiation"
+        | "won"
+        | "lost"
+      task_status: "todo" | "in_progress" | "done"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -332,6 +712,18 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "member"],
+      entity_type: ["opportunity", "idea", "meeting"],
+      idea_status: ["new", "exploring", "ready", "parked"],
+      opportunity_health: ["on_track", "at_risk", "blocked"],
+      opportunity_stage: [
+        "discover",
+        "qualify",
+        "proposal",
+        "negotiation",
+        "won",
+        "lost",
+      ],
+      task_status: ["todo", "in_progress", "done"],
     },
   },
 } as const
